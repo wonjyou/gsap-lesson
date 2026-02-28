@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 02 — Duration, Delay & Ease</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      gap: 60px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 640px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      text-align: left;
+    }
+
+    /* ─── Ease comparison grid ──────────────────────────── */
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 48px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 16px;
+    }
+
+    /* Each row = one ease type + its track */
+    .ease-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ease-name {
+      font-size: 11px;
+      line-height: 1.5;
+      opacity: 0.8;
+    }
+
+    .track {
+      height: 36px;
+      background: #f5f5f5;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dot {
+      width: 36px;
+      height: 36px;
+      background: #111;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    /* ─── Delay demo ────────────────────────────────────── */
+    .delay-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .delay-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .delay-track {
+      height: 28px;
+      background: #f5f5f5;
+      position: relative;
+    }
+
+    .delay-box {
+      width: 28px;
+      height: 28px;
+      background: #111;
+      position: absolute;
+      top: 0;
+      left: 0;
+    }
+
+    button {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.7; }
+    button.outline { background: #fff; color: #111; border: 1px solid #111; }
+
+    .controls { display: flex; gap: 10px; }
+
+    .code-hint {
+      font-size: 11px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 10px 14px;
+      line-height: 1.8;
+      white-space: pre;
+    }
+
+    .challenge {
+      max-width: 640px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+
+    /* Concept callout */
+    .callout {
+      background: #f5f5f5;
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+    .callout strong { display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="exercise-label">Exercise 02 · GSAP Foundations</p>
+    <h1>Duration, Delay & Ease</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Control the feel of motion using
+      <code>duration</code>, <code>delay</code>, and <code>ease</code>.
+      Understand how easing curves define the personality of an animation.
+    </p>
+  </header>
+
+  <section class="stage">
+
+    <!-- Concept Callout -->
+    <div class="callout">
+      <strong>What is an easing function?</strong>
+      In real life, objects don't move at a constant speed — they accelerate
+      and decelerate. Easing functions mimic this physical behavior.
+      GSAP ships with many presets: <code>power1</code>, <code>power2</code>,
+      <code>bounce</code>, <code>elastic</code>, <code>back</code>, and more.
+      Each comes in three flavors: <code>.in</code>, <code>.out</code>,
+      <code>.inOut</code>.
+    </div>
+
+    <!-- ── Part 1: Ease Comparison ─────────────────────── -->
+    <div>
+      <p class="section-title">Part 1 — Ease Comparison (all same duration: 1.2s)</p>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <!-- none = linear -->
+        <div class="ease-row">
+          <span class="ease-name">none<br>(linear)</span>
+          <div class="track"><div class="dot" id="e-none"></div></div>
+        </div>
+        <div class="ease-row">
+          <span class="ease-name">power2.in</span>
+          <div class="track"><div class="dot" id="e-p2in"></div></div>
+        </div>
+        <div class="ease-row">
+          <span class="ease-name">power2.out</span>
+          <div class="track"><div class="dot" id="e-p2out"></div></div>
+        </div>
+        <div class="ease-row">
+          <span class="ease-name">power2.inOut</span>
+          <div class="track"><div class="dot" id="e-p2inout"></div></div>
+        </div>
+        <div class="ease-row">
+          <span class="ease-name">back.out</span>
+          <div class="track"><div class="dot" id="e-back"></div></div>
+        </div>
+        <div class="ease-row">
+          <span class="ease-name">elastic.out</span>
+          <div class="track"><div class="dot" id="e-elastic"></div></div>
+        </div>
+        <div class="ease-row">
+          <span class="ease-name">bounce.out</span>
+          <div class="track"><div class="dot" id="e-bounce"></div></div>
+        </div>
+      </div>
+
+      <br>
+      <div class="controls">
+        <button id="btn-ease">Run All Eases</button>
+        <button class="outline" id="btn-ease-reset">Reset</button>
+      </div>
+
+      <br>
+      <pre class="code-hint">// Specifying ease in a tween:
+gsap.to(".dot", {
+  x: 400,
+  duration: 1.2,
+  ease: "power2.out"   // ← try changing this
+});</pre>
+    </div>
+
+    <!-- ── Part 2: Duration ────────────────────────────── -->
+    <div>
+      <p class="section-title">Part 2 — Duration (same ease: power2.out)</p>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="delay-row">
+          <span class="ease-name">0.3s (fast)</span>
+          <div class="delay-track"><div class="delay-box" id="d-fast"></div></div>
+        </div>
+        <div class="delay-row">
+          <span class="ease-name">1s (normal)</span>
+          <div class="delay-track"><div class="delay-box" id="d-normal"></div></div>
+        </div>
+        <div class="delay-row">
+          <span class="ease-name">2.5s (slow)</span>
+          <div class="delay-track"><div class="delay-box" id="d-slow"></div></div>
+        </div>
+      </div>
+
+      <br>
+      <div class="controls">
+        <button id="btn-duration">Run Duration Demo</button>
+        <button class="outline" id="btn-duration-reset">Reset</button>
+      </div>
+    </div>
+
+    <!-- ── Part 3: Delay ───────────────────────────────── -->
+    <div>
+      <p class="section-title">Part 3 — Delay (staggered start times)</p>
+
+      <div style="display: flex; flex-direction: column; gap: 8px;">
+        <div class="delay-row">
+          <span class="ease-name">delay: 0s</span>
+          <div class="delay-track"><div class="delay-box" id="del-0"></div></div>
+        </div>
+        <div class="delay-row">
+          <span class="ease-name">delay: 0.4s</span>
+          <div class="delay-track"><div class="delay-box" id="del-1"></div></div>
+        </div>
+        <div class="delay-row">
+          <span class="ease-name">delay: 0.8s</span>
+          <div class="delay-track"><div class="delay-box" id="del-2"></div></div>
+        </div>
+        <div class="delay-row">
+          <span class="ease-name">delay: 1.2s</span>
+          <div class="delay-track"><div class="delay-box" id="del-3"></div></div>
+        </div>
+      </div>
+
+      <br>
+      <div class="controls">
+        <button id="btn-delay">Run Delay Demo</button>
+        <button class="outline" id="btn-delay-reset">Reset</button>
+      </div>
+
+      <br>
+      <pre class="code-hint">gsap.to("#del-3", {
+  x: 400,
+  duration: 0.8,
+  delay: 1.2,       // wait 1.2s before starting
+  ease: "power2.out"
+});</pre>
+    </div>
+
+  </section>
+
+  <!-- ─── Challenge ───────────────────────────────────── -->
+  <div class="challenge">
+    <h2>Challenge Extension</h2>
+    <p>
+      Add a new row using the <code>elastic.in</code> ease. Then experiment
+      with GSAP's <strong>CustomEase</strong> plugin (available on the GSAP
+      website) — create an ease with this curve string:
+      <code>"M0,0 C0.5,0 0.5,1 1,1"</code> and apply it to one of the dots.
+      Notice how the curve shape directly controls the motion feel.
+    </p>
+  </div>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  KEY PROPERTIES                                        │
+      │                                                        │
+      │  duration : how long the animation runs (seconds)      │
+      │  delay    : how long to wait before starting           │
+      │  ease     : the acceleration curve of the animation    │
+      │                                                        │
+      │  Common ease presets:                                  │
+      │  "none"          → constant speed (linear)            │
+      │  "power1/2/3/4"  → gentle to strong acceleration      │
+      │  "back.out"      → slight overshoot on arrival        │
+      │  "elastic.out"   → springy, oscillating arrival       │
+      │  "bounce.out"    → physical bounce on arrival         │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // ── Part 1: Ease Comparison ─────────────────────────
+    const TRAVEL = 'calc(100% - 36px)'; // move to right edge of track
+
+    document.getElementById('btn-ease').addEventListener('click', () => {
+      const eases = [
+        { id: 'e-none',    ease: 'none' },
+        { id: 'e-p2in',    ease: 'power2.in' },
+        { id: 'e-p2out',   ease: 'power2.out' },
+        { id: 'e-p2inout', ease: 'power2.inOut' },
+        { id: 'e-back',    ease: 'back.out(1.7)' }, // 1.7 = overshoot amount
+        { id: 'e-elastic', ease: 'elastic.out(1, 0.3)' }, // amplitude, period
+        { id: 'e-bounce',  ease: 'bounce.out' },
+      ];
+
+      eases.forEach(({ id, ease }) => {
+        gsap.to(`#${id}`, {
+          x: TRAVEL,      // move to end of track
+          duration: 1.2,
+          ease
+        });
+      });
+    });
+
+    document.getElementById('btn-ease-reset').addEventListener('click', () => {
+      gsap.to('[id^="e-"]', { x: 0, duration: 0 });
+    });
+
+
+    // ── Part 2: Duration ────────────────────────────────
+    document.getElementById('btn-duration').addEventListener('click', () => {
+      gsap.to('#d-fast',   { x: TRAVEL, duration: 0.3,  ease: 'power2.out' });
+      gsap.to('#d-normal', { x: TRAVEL, duration: 1,    ease: 'power2.out' });
+      gsap.to('#d-slow',   { x: TRAVEL, duration: 2.5,  ease: 'power2.out' });
+    });
+
+    document.getElementById('btn-duration-reset').addEventListener('click', () => {
+      gsap.to('[id^="d-"]', { x: 0, duration: 0 });
+    });
+
+
+    // ── Part 3: Delay ───────────────────────────────────
+    // delay accepts a number (seconds). The animation does not
+    // start until after the delay has elapsed.
+    document.getElementById('btn-delay').addEventListener('click', () => {
+      const TRAVEL_DELAY = 'calc(100% - 28px)';
+
+      gsap.to('#del-0', { x: TRAVEL_DELAY, duration: 0.8, delay: 0,   ease: 'power2.out' });
+      gsap.to('#del-1', { x: TRAVEL_DELAY, duration: 0.8, delay: 0.4, ease: 'power2.out' });
+      gsap.to('#del-2', { x: TRAVEL_DELAY, duration: 0.8, delay: 0.8, ease: 'power2.out' });
+      gsap.to('#del-3', { x: TRAVEL_DELAY, duration: 0.8, delay: 1.2, ease: 'power2.out' });
+    });
+
+    document.getElementById('btn-delay-reset').addEventListener('click', () => {
+      gsap.to('[id^="del-"]', { x: 0, duration: 0 });
+    });
+  </script>
+
+</body>
+</html>

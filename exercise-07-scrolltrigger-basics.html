@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 07 — ScrollTrigger Basics</title>
+
+  <!-- GSAP core -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <!-- ScrollTrigger plugin — must be registered before use -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+    }
+
+    /* ─── Fixed nav ──────────────────────────────────────── */
+    .top-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      gap: 16px;
+      z-index: 100;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .top-nav .title { font-weight: 700; }
+    .top-nav .sub   { opacity: 0.4; }
+
+    /* ─── Scroll indicator ───────────────────────────────── */
+    .scroll-hint {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      z-index: 100;
+    }
+
+    /* ─── Intro section ──────────────────────────────────── */
+    .intro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      max-width: 540px;
+    }
+
+    /* ─── Generic sections ───────────────────────────────── */
+    .section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 80px 40px;
+      gap: 48px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 540px;
+    }
+
+    .section-number {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .section-desc {
+      font-size: 12px;
+      line-height: 1.8;
+      opacity: 0.55;
+    }
+
+    /* ─── Demo: Fade-in boxes ────────────────────────────── */
+    .fade-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 120px);
+      gap: 16px;
+    }
+
+    .fade-box {
+      height: 80px;
+      background: #111;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    /* ─── Demo: Slide-in from sides ──────────────────────── */
+    .slide-pair {
+      display: flex;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .slide-left {
+      width: 200px;
+      height: 120px;
+      background: #111;
+      transform: translateX(-80px);
+      opacity: 0;
+    }
+
+    .slide-right {
+      width: 200px;
+      height: 120px;
+      border: 2px solid #111;
+      transform: translateX(80px);
+      opacity: 0;
+    }
+
+    /* ─── Demo: Section counter ──────────────────────────── */
+    .counter-display {
+      font-size: 96px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+
+    .counter-label {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    /* ─── Markers callout ────────────────────────────────── */
+    .callout {
+      background: #f5f5f5;
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.9;
+      max-width: 540px;
+      width: 100%;
+    }
+
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    .code-hint {
+      font-size: 10px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+      max-width: 540px;
+      width: 100%;
+    }
+
+    /* ─── Debug markers (only when markers: true) ────────── */
+    /* The .gsap-marker-* classes are added by ScrollTrigger */
+
+    /* ─── Final section ──────────────────────────────────── */
+    .end-section {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      border-top: 1px solid #e0e0e0;
+      padding: 80px 40px;
+    }
+
+    .end-title {
+      font-size: 18px;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    .end-sub {
+      font-size: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .challenge {
+      max-width: 540px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <!-- Fixed navigation -->
+  <nav class="top-nav">
+    <span class="title">Exercise 07</span>
+    <span class="sub">ScrollTrigger Basics — scroll down</span>
+  </nav>
+
+  <!-- Scroll cue -->
+  <div class="scroll-hint">↓ scroll to explore</div>
+
+  <!-- ─── Section 0: Intro ────────────────────────────── -->
+  <section class="intro">
+    <p class="exercise-label">Exercise 07 · ScrollTrigger</p>
+    <h1>Trigger Animations<br>on Scroll</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Use GSAP's ScrollTrigger plugin to
+      fire animations when elements enter the viewport. Understand
+      <code>trigger</code>, <code>start</code>, <code>end</code>,
+      <code>toggleActions</code>, and debug markers.
+    </p>
+  </section>
+
+  <!-- ─── Section 1: Fade In Grid ─────────────────────── -->
+  <section class="section">
+    <div class="section-header">
+      <p class="section-number">01</p>
+      <p class="section-title">Fade In on Enter</p>
+      <p class="section-desc">
+        The boxes below are invisible by default. When they enter
+        the viewport, ScrollTrigger fires a GSAP animation.
+      </p>
+    </div>
+
+    <div class="fade-grid">
+      <div class="fade-box" id="fb-1"></div>
+      <div class="fade-box" id="fb-2"></div>
+      <div class="fade-box" id="fb-3"></div>
+    </div>
+
+    <pre class="code-hint">gsap.to(".fade-box", {
+  opacity: 1,
+  y: 0,
+  duration: 0.7,
+  stagger: 0.15,
+  ease: "power2.out",
+  scrollTrigger: {
+    trigger: ".fade-grid",   // element that triggers the animation
+    start: "top 80%",        // "element-edge viewport-edge"
+    // ↑ fires when top of .fade-grid reaches 80% down the viewport
+  }
+});</pre>
+  </section>
+
+  <!-- ─── Section 2: Toggle Actions ───────────────────── -->
+  <section class="section">
+    <div class="section-header">
+      <p class="section-number">02</p>
+      <p class="section-title">toggleActions — Control Replay</p>
+      <p class="section-desc">
+        <code>toggleActions</code> sets behavior for four events:
+        onEnter, onLeave, onEnterBack, onLeaveBack.
+        Scroll past and back to see the difference.
+      </p>
+    </div>
+
+    <div class="slide-pair">
+      <div class="slide-left" id="slide-l"></div>
+      <div class="slide-right" id="slide-r"></div>
+    </div>
+
+    <pre class="code-hint">scrollTrigger: {
+  trigger: ".slide-pair",
+  start: "top 75%",
+  end: "bottom 25%",
+  // toggleActions: "onEnter onLeave onEnterBack onLeaveBack"
+  toggleActions: "play reverse play reverse"
+  // Other options: "play none none none" (play once, stay)
+  //                "play pause resume pause"
+  //                "restart none none none"
+}</pre>
+  </section>
+
+  <!-- ─── Section 3: Custom Start & End ───────────────── -->
+  <section class="section">
+    <div class="section-header">
+      <p class="section-number">03</p>
+      <p class="section-title">Custom start &amp; end Values</p>
+      <p class="section-desc">
+        The <code>start</code> and <code>end</code> values define when
+        ScrollTrigger activates. They use the format
+        <code>"triggerEdge viewportEdge"</code>.
+      </p>
+    </div>
+
+    <div class="callout">
+      <strong>How to read start/end values:</strong>
+      <code>"top 80%"</code> means: when the <em>top</em> of the trigger element
+      reaches <em>80% down</em> from the top of the viewport.<br><br>
+      Keywords: <code>top</code>, <code>center</code>, <code>bottom</code><br>
+      Percentages: <code>80%</code>, <code>50%</code><br>
+      Pixel offsets: <code>+=200</code>, <code>-=100</code>
+    </div>
+
+    <pre class="code-hint">// Examples:
+start: "top bottom"      // when top of element hits bottom of viewport
+start: "top center"      // when top of element hits center of viewport
+start: "center center"   // when centers align
+start: "top 80%"         // top of element at 80% of viewport height
+start: "top +=200"       // 200px from viewport top</pre>
+  </section>
+
+  <!-- ─── Section 4: Counter ──────────────────────────── -->
+  <section class="section" id="counter-section">
+    <div class="section-header">
+      <p class="section-number">04</p>
+      <p class="section-title">Animating Numbers on Scroll</p>
+      <p class="section-desc">
+        ScrollTrigger can trigger any tween — including GSAP's ability
+        to animate plain JS objects. Here we animate a displayed number.
+      </p>
+    </div>
+
+    <div class="counter-display" id="counter">0</div>
+    <div class="counter-label">students enrolled</div>
+
+    <pre class="code-hint">// Animate a plain object and use onUpdate to read its value
+gsap.to({ val: 0 }, {
+  val: 320,
+  duration: 1.5,
+  ease: "power2.out",
+  onUpdate: function() {
+    document.getElementById("counter").textContent =
+      Math.round(this.targets()[0].val);
+  },
+  scrollTrigger: {
+    trigger: "#counter",
+    start: "top 70%",
+    toggleActions: "play none none reset"
+  }
+});</pre>
+  </section>
+
+  <!-- ─── End section ─────────────────────────────────── -->
+  <section class="end-section">
+    <div class="end-title" id="end-title">You made it to the end.</div>
+    <div class="end-sub" id="end-sub">Next: Pinning &amp; Scrubbing →</div>
+    <div class="challenge">
+      <h2>Challenge Extension</h2>
+      <p>
+        Add <code>markers: true</code> to one of the ScrollTriggers above
+        to see the start/end lines rendered on screen. Then change
+        <code>start</code> and <code>end</code> values to see how they
+        move. Finally, add a new section with a horizontal bar that
+        grows from <code>width: 0</code> to <code>width: "100%"</code>
+        as you scroll into it.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  SCROLLTRIGGER SETUP                                   │
+      │                                                        │
+      │  Step 1: Load ScrollTrigger CDN                        │
+      │  Step 2: Register the plugin with GSAP                 │
+      │  Step 3: Add scrollTrigger: {} to any tween           │
+      │                                                        │
+      │  KEY PROPERTIES:                                       │
+      │  trigger       → the element that starts the watch     │
+      │  start         → "triggerEdge viewportEdge"            │
+      │  end           → same format as start                  │
+      │  markers       → true = shows debug lines              │
+      │  toggleActions → "enter leave enterBack leaveBack"     │
+      │  scrub         → true or number (see Exercise 08)      │
+      │  pin           → true = pins element during scroll     │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // REQUIRED: Register the plugin before using it
+    gsap.registerPlugin(ScrollTrigger);
+
+
+    // ── Section 1: Fade in grid ──────────────────────────
+    gsap.to('.fade-box', {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      stagger: 0.15,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.fade-grid',
+        start: 'top 80%',
+        // markers: true,  // uncomment to see debug lines
+      }
+    });
+
+
+    // ── Section 2: Toggle actions ─────────────────────────
+    // This animation plays forward when entering, reverses when leaving
+    gsap.to('#slide-l', {
+      x: 0,
+      opacity: 1,
+      duration: 0.7,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.slide-pair',
+        start: 'top 75%',
+        toggleActions: 'play reverse play reverse'
+      }
+    });
+
+    gsap.to('#slide-r', {
+      x: 0,
+      opacity: 1,
+      duration: 0.7,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '.slide-pair',
+        start: 'top 75%',
+        toggleActions: 'play reverse play reverse'
+      }
+    });
+
+
+    // ── Section 4: Counter ───────────────────────────────
+    // GSAP can animate plain objects — useful for driving text
+    const counterEl = document.getElementById('counter');
+    const counterObj = { val: 0 };
+
+    gsap.to(counterObj, {
+      val: 320,
+      duration: 1.8,
+      ease: 'power2.out',
+      onUpdate: function () {
+        // Read current value during each frame
+        counterEl.textContent = Math.round(counterObj.val);
+      },
+      scrollTrigger: {
+        trigger: '#counter-section',
+        start: 'top 65%',
+        toggleActions: 'play none none reset' // reset when scrolling back up
+      }
+    });
+
+
+    // ── End section ──────────────────────────────────────
+    gsap.to('#end-title', {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#end-title',
+        start: 'top 85%',
+      }
+    });
+
+    gsap.to('#end-sub', {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      delay: 0.2,
+      ease: 'power2.out',
+      scrollTrigger: {
+        trigger: '#end-title',
+        start: 'top 85%',
+      }
+    });
+  </script>
+
+</body>
+</html>

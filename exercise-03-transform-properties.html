@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 03 — Transform Properties</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      gap: 60px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 640px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      text-align: left;
+    }
+
+    /* ─── Property Grid ─────────────────────────────────── */
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+    }
+
+    .prop-block {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .prop-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      border-bottom: 1px solid #e0e0e0;
+      padding-bottom: 8px;
+    }
+
+    .prop-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .prop-desc {
+      font-size: 11px;
+      opacity: 0.5;
+    }
+
+    /* Playground area */
+    .playground {
+      height: 120px;
+      background: #fafafa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border: 1px solid #e0e0e0;
+    }
+
+    .box {
+      width: 60px;
+      height: 60px;
+      background: #111;
+    }
+
+    .circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #111;
+    }
+
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.7; }
+    button.outline { background: #fff; color: #111; border: 1px solid #111; }
+
+    .code-hint {
+      font-size: 10px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+    }
+
+    /* ─── Combined demo ─────────────────────────────────── */
+    .big-stage {
+      height: 200px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .big-box {
+      width: 80px;
+      height: 80px;
+      background: #111;
+    }
+
+    .challenge {
+      max-width: 640px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="exercise-label">Exercise 03 · GSAP Foundations</p>
+    <h1>Transform Properties</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Learn the core animatable properties
+      in GSAP — <code>x</code>, <code>y</code>, <code>scale</code>,
+      <code>rotation</code>, and <code>opacity</code> — and understand how
+      they map to CSS transforms.
+    </p>
+  </header>
+
+  <section class="stage">
+
+    <!-- ── x and y ─────────────────────────────────────── -->
+    <div class="prop-block">
+      <div class="prop-header">
+        <span class="prop-name">x &amp; y</span>
+        <span class="prop-desc">Move horizontally / vertically (uses translateX/Y)</span>
+      </div>
+      <div class="playground">
+        <div class="box" id="box-xy"></div>
+      </div>
+      <div class="controls">
+        <button data-action="x+">→ x: 100</button>
+        <button data-action="x-">← x: -100</button>
+        <button data-action="y+">↓ y: 40</button>
+        <button data-action="y-">↑ y: -40</button>
+        <button class="outline" data-action="xy-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.to("#box", { x: 100 });    // move right 100px
+gsap.to("#box", { y: -40  });   // move up 40px
+// x and y use CSS transform, NOT left/top
+// This means they are GPU-accelerated and performant</pre>
+    </div>
+
+    <!-- ── scale ──────────────────────────────────────── -->
+    <div class="prop-block">
+      <div class="prop-header">
+        <span class="prop-name">scale / scaleX / scaleY</span>
+        <span class="prop-desc">Resize an element from its transform origin</span>
+      </div>
+      <div class="playground">
+        <div class="box" id="box-scale"></div>
+      </div>
+      <div class="controls">
+        <button data-action="scale-up">Scale 1.5×</button>
+        <button data-action="scale-down">Scale 0.5×</button>
+        <button data-action="scaleX">ScaleX 2×</button>
+        <button data-action="scaleY">ScaleY 2×</button>
+        <button class="outline" data-action="scale-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.to("#box", { scale: 1.5 });      // uniform scale
+gsap.to("#box", { scaleX: 2 });       // stretch horizontally
+gsap.to("#box", { scaleY: 0.5 });     // squash vertically
+// scale: 1 = original, 2 = double size, 0.5 = half size</pre>
+    </div>
+
+    <!-- ── rotation ───────────────────────────────────── -->
+    <div class="prop-block">
+      <div class="prop-header">
+        <span class="prop-name">rotation</span>
+        <span class="prop-desc">Rotate around the element's transform origin (degrees)</span>
+      </div>
+      <div class="playground">
+        <div class="box" id="box-rot"></div>
+      </div>
+      <div class="controls">
+        <button data-action="rot-45">45°</button>
+        <button data-action="rot-180">180°</button>
+        <button data-action="rot-360">360°</button>
+        <button data-action="rot-neg">-45°</button>
+        <button class="outline" data-action="rot-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.to("#box", { rotation: 45 });    // 45 degrees clockwise
+gsap.to("#box", { rotation: 360 });   // full spin
+gsap.to("#box", { rotation: -90 });   // counter-clockwise
+// Use rotationX / rotationY for 3D effects</pre>
+    </div>
+
+    <!-- ── opacity ────────────────────────────────────── -->
+    <div class="prop-block">
+      <div class="prop-header">
+        <span class="prop-name">opacity</span>
+        <span class="prop-desc">Fade in and out (0 = invisible, 1 = fully visible)</span>
+      </div>
+      <div class="playground">
+        <div class="circle" id="box-opacity"></div>
+      </div>
+      <div class="controls">
+        <button data-action="fade-out">Fade Out</button>
+        <button data-action="fade-in">Fade In</button>
+        <button data-action="fade-half">50%</button>
+      </div>
+      <pre class="code-hint">gsap.to("#circle", { opacity: 0 });   // fade out
+gsap.to("#circle", { opacity: 1 });   // fade in
+gsap.to("#circle", { opacity: 0.5 }); // half visible
+// opacity animates the CSS opacity property directly</pre>
+    </div>
+
+    <!-- ── Combined ───────────────────────────────────── -->
+    <div class="prop-block">
+      <div class="prop-header">
+        <span class="prop-name">Combined Properties</span>
+        <span class="prop-desc">All transforms animate simultaneously in one tween</span>
+      </div>
+      <div class="big-stage">
+        <div class="big-box" id="box-combo"></div>
+      </div>
+      <div class="controls">
+        <button id="btn-combo">Animate All</button>
+        <button class="outline" id="btn-combo-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.to("#box", {
+  x: 80,
+  y: -20,
+  scale: 1.3,
+  rotation: 45,
+  opacity: 0.6,
+  duration: 1,
+  ease: "power2.out"
+}); // ← all properties animate in parallel</pre>
+    </div>
+
+  </section>
+
+  <!-- ─── Challenge ───────────────────────────────────── -->
+  <div class="challenge">
+    <h2>Challenge Extension</h2>
+    <p>
+      Create a "pop in" entrance animation: start a circle at
+      <code>scale: 0</code> and <code>opacity: 0</code>, then animate it to
+      <code>scale: 1</code> and <code>opacity: 1</code> using
+      <code>gsap.from()</code> with an <code>elastic.out</code> ease.
+      Then chain a subtle hover effect using a JavaScript
+      <code>mouseenter</code> event to slightly increase the scale when hovered.
+    </p>
+  </div>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  GSAP TRANSFORM SHORTHAND                              │
+      │                                                        │
+      │  x / y         → translateX / translateY (px)         │
+      │  xPercent      → translateX (% of element width)      │
+      │  scale         → uniform scale transform               │
+      │  scaleX/Y      → non-uniform scale                     │
+      │  rotation      → rotate (degrees)                      │
+      │  rotationX/Y   → 3D rotation (requires perspective)   │
+      │  opacity       → CSS opacity (0–1)                     │
+      │                                                        │
+      │  WHY USE x/y INSTEAD OF left/top?                      │
+      │  CSS transforms run on the GPU compositor thread,      │
+      │  so they don't cause layout reflow. Always prefer      │
+      │  x/y for moving elements in animations.                │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // ── x & y controls ─────────────────────────────────
+    document.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const action = btn.dataset.action;
+
+        switch (action) {
+          // x/y
+          case 'x+':       gsap.to('#box-xy',    { x: '+=100', duration: 0.5, ease: 'power2.out' }); break;
+          case 'x-':       gsap.to('#box-xy',    { x: '-=100', duration: 0.5, ease: 'power2.out' }); break;
+          case 'y+':       gsap.to('#box-xy',    { y: '+=40',  duration: 0.5, ease: 'power2.out' }); break;
+          case 'y-':       gsap.to('#box-xy',    { y: '-=40',  duration: 0.5, ease: 'power2.out' }); break;
+          case 'xy-reset': gsap.set('#box-xy',   { x: 0, y: 0 }); break;
+
+          // scale
+          case 'scale-up':   gsap.to('#box-scale', { scale: 1.5, duration: 0.5, ease: 'back.out(1.7)' }); break;
+          case 'scale-down': gsap.to('#box-scale', { scale: 0.5, duration: 0.5, ease: 'power2.out' }); break;
+          case 'scaleX':     gsap.to('#box-scale', { scaleX: 2,  duration: 0.5, ease: 'power2.out' }); break;
+          case 'scaleY':     gsap.to('#box-scale', { scaleY: 2,  duration: 0.5, ease: 'power2.out' }); break;
+          case 'scale-reset': gsap.set('#box-scale', { scale: 1, scaleX: 1, scaleY: 1 }); break;
+
+          // rotation
+          case 'rot-45':   gsap.to('#box-rot', { rotation: 45,   duration: 0.5, ease: 'power2.out' }); break;
+          case 'rot-180':  gsap.to('#box-rot', { rotation: 180,  duration: 0.6, ease: 'power2.inOut' }); break;
+          case 'rot-360':  gsap.to('#box-rot', { rotation: 360,  duration: 0.8, ease: 'power2.inOut' }); break;
+          case 'rot-neg':  gsap.to('#box-rot', { rotation: -45,  duration: 0.5, ease: 'power2.out' }); break;
+          case 'rot-reset': gsap.set('#box-rot', { rotation: 0 }); break;
+
+          // opacity
+          case 'fade-out':  gsap.to('#box-opacity', { opacity: 0,   duration: 0.6 }); break;
+          case 'fade-in':   gsap.to('#box-opacity', { opacity: 1,   duration: 0.6 }); break;
+          case 'fade-half': gsap.to('#box-opacity', { opacity: 0.5, duration: 0.6 }); break;
+        }
+      });
+    });
+
+    // ── Combined animation ──────────────────────────────
+    document.getElementById('btn-combo').addEventListener('click', () => {
+      gsap.to('#box-combo', {
+        x: 80,
+        y: -20,
+        scale: 1.3,
+        rotation: 45,
+        opacity: 0.6,
+        duration: 1,
+        ease: 'power2.out'
+      });
+    });
+
+    document.getElementById('btn-combo-reset').addEventListener('click', () => {
+      gsap.to('#box-combo', {
+        x: 0, y: 0, scale: 1, rotation: 0, opacity: 1,
+        duration: 0.5,
+        ease: 'power2.inOut'
+      });
+    });
+  </script>
+
+</body>
+</html>

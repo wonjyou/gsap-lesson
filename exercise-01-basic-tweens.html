@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 01 — Basic Tweens</title>
+
+  <!-- GSAP CDN: The core animation library -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    /* ─── Reset & Base ─────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      gap: 60px;
+    }
+
+    /* ─── Header ───────────────────────────────────────── */
+    header {
+      text-align: center;
+      max-width: 600px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      text-align: left;
+    }
+
+    /* ─── Stage: where animations happen ───────────────── */
+    .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 40px;
+      width: 100%;
+      max-width: 600px;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .demo-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    .demo-area {
+      width: 100%;
+      height: 100px;
+      border: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      position: relative;
+    }
+
+    /* The animated element — just a simple box */
+    .box {
+      width: 60px;
+      height: 60px;
+      background: #111;
+    }
+
+    /* ─── Buttons ───────────────────────────────────────── */
+    .controls {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.7; }
+    button.outline { background: #fff; color: #111; border: 1px solid #111; }
+
+    /* ─── Code hint ─────────────────────────────────────── */
+    .code-hint {
+      font-size: 11px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 10px 14px;
+      width: 100%;
+      line-height: 1.8;
+      white-space: pre;
+    }
+
+    /* ─── Footer note ───────────────────────────────────── */
+    .challenge {
+      max-width: 600px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p {
+      font-size: 13px;
+      line-height: 1.8;
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ─── Header ──────────────────────────────────────── -->
+  <header>
+    <p class="exercise-label">Exercise 01 · GSAP Foundations</p>
+    <h1>Basic Tweens</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Understand the two most fundamental
+      GSAP methods — <code>gsap.to()</code> and <code>gsap.from()</code> —
+      and how they control the start and end state of an animation.
+    </p>
+  </header>
+
+  <!-- ─── Demo Stage ───────────────────────────────────── -->
+  <section class="stage">
+
+    <!-- Demo 1: gsap.to() -->
+    <div class="demo-row">
+      <p class="demo-label">gsap.to() — animate TO a target state</p>
+      <div class="demo-area">
+        <!--
+          This box starts in its default CSS position.
+          gsap.to() moves it FROM where it is TO a new state.
+        -->
+        <div class="box" id="box-to"></div>
+      </div>
+      <div class="controls">
+        <button id="btn-to">Run gsap.to()</button>
+        <button class="outline" id="btn-to-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.to("#box-to", {
+  x: 300,        // move 300px to the right
+  duration: 1    // over 1 second
+});</pre>
+    </div>
+
+    <!-- Demo 2: gsap.from() -->
+    <div class="demo-row">
+      <p class="demo-label">gsap.from() — animate FROM a starting state</p>
+      <div class="demo-area" style="justify-content: flex-end; padding-right: 20px;">
+        <!--
+          gsap.from() defines WHERE the animation begins.
+          The element "arrives" at its default CSS position.
+        -->
+        <div class="box" id="box-from"></div>
+      </div>
+      <div class="controls">
+        <button id="btn-from">Run gsap.from()</button>
+        <button class="outline" id="btn-from-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.from("#box-from", {
+  x: -300,       // start 300px to the left
+  opacity: 0,    // start invisible
+  duration: 1    // arrive over 1 second
+});</pre>
+    </div>
+
+    <!-- Demo 3: gsap.fromTo() -->
+    <div class="demo-row">
+      <p class="demo-label">gsap.fromTo() — define both start AND end</p>
+      <div class="demo-area" style="justify-content: center;">
+        <div class="box" id="box-fromto"></div>
+      </div>
+      <div class="controls">
+        <button id="btn-fromto">Run gsap.fromTo()</button>
+        <button class="outline" id="btn-fromto-reset">Reset</button>
+      </div>
+      <pre class="code-hint">gsap.fromTo("#box-fromto",
+  { x: -200, opacity: 0 },   // FROM state
+  { x: 200,  opacity: 1, duration: 1 }  // TO state
+);</pre>
+    </div>
+
+  </section>
+
+  <!-- ─── Challenge ───────────────────────────────────── -->
+  <div class="challenge">
+    <h2>Challenge Extension</h2>
+    <p>
+      Add a fourth box below the existing demos. Use <code>gsap.to()</code>
+      to animate it from left to right AND change its background color from
+      black to a gray (<code>background: "#888"</code>). Add a button to
+      trigger it. Hint: GSAP can animate CSS color properties too.
+    </p>
+  </div>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  GSAP CORE CONCEPT: What is a tween?                   │
+      │                                                        │
+      │  A "tween" is a single animation from one state to     │
+      │  another. The name comes from "in-between" — GSAP      │
+      │  calculates all the frames between your start and end. │
+      │                                                        │
+      │  gsap.to(target, vars)                                 │
+      │    target → CSS selector, element, or array            │
+      │    vars   → object with properties to animate + options│
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // ── gsap.to() Demo ─────────────────────────────────────
+    // gsap.to() animates FROM the element's current state
+    // TO the values you specify.
+    document.getElementById('btn-to').addEventListener('click', () => {
+      gsap.to('#box-to', {
+        x: 300,       // translateX: move right 300px
+        duration: 1   // 1 second long
+      });
+    });
+
+    // Reset: quickly snap back to origin (duration: 0 = instant)
+    document.getElementById('btn-to-reset').addEventListener('click', () => {
+      gsap.to('#box-to', { x: 0, duration: 0 });
+    });
+
+
+    // ── gsap.from() Demo ───────────────────────────────────
+    // gsap.from() defines where the animation STARTS.
+    // The element's natural CSS position is always the endpoint.
+    document.getElementById('btn-from').addEventListener('click', () => {
+      gsap.from('#box-from', {
+        x: -300,     // starts 300px to the left
+        opacity: 0,  // starts fully transparent
+        duration: 1
+      });
+    });
+
+    document.getElementById('btn-from-reset').addEventListener('click', () => {
+      // Clear GSAP's inline styles to restore the element's CSS state
+      gsap.set('#box-from', { clearProps: 'all' });
+    });
+
+
+    // ── gsap.fromTo() Demo ─────────────────────────────────
+    // gsap.fromTo() gives you full control over both states.
+    // Useful when you want a predictable start regardless of
+    // where the element currently is on screen.
+    document.getElementById('btn-fromto').addEventListener('click', () => {
+      gsap.fromTo(
+        '#box-fromto',
+        { x: -200, opacity: 0 },           // FROM (starting state)
+        { x: 200,  opacity: 1, duration: 1 } // TO   (ending state)
+      );
+    });
+
+    document.getElementById('btn-fromto-reset').addEventListener('click', () => {
+      gsap.set('#box-fromto', { clearProps: 'all' });
+    });
+  </script>
+
+</body>
+</html>

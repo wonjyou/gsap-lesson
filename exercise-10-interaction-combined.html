@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 10 — Interaction & Combining Everything</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      overflow-x: hidden;
+      cursor: none; /* hide default cursor — we use a custom one */
+    }
+
+    /* ─── Custom cursor ──────────────────────────────────── */
+    .cursor {
+      width: 12px;
+      height: 12px;
+      background: #111;
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+    }
+
+    .cursor-ring {
+      width: 36px;
+      height: 36px;
+      border: 1px solid #111;
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      opacity: 0.5;
+    }
+
+    /* ─── Nav ────────────────────────────────────────────── */
+    .top-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      gap: 16px;
+      z-index: 200;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .nav-title { font-weight: 700; }
+    .nav-sub   { opacity: 0.4; }
+
+    /* ─── Intro ──────────────────────────────────────────── */
+    .intro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 80px 40px 40px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      max-width: 500px;
+    }
+
+    /* ─── Section wrapper ────────────────────────────────── */
+    .section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 48px;
+      padding: 80px 40px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      text-align: center;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       DEMO 1: Hover Interactions
+    ═══════════════════════════════════════════════════ */
+
+    .hover-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 160px);
+      gap: 16px;
+    }
+
+    .hover-card {
+      height: 160px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hover-card-label {
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #fff;
+      opacity: 0.6;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Hover reveal overlay inside each card */
+    .hover-card-bg {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+
+    .hover-card-label-dark {
+      position: absolute;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #111;
+      opacity: 0;
+      z-index: 3;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       DEMO 2: Click Interactions
+    ═══════════════════════════════════════════════════ */
+
+    .click-demo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .expandable {
+      width: 280px;
+      background: #111;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    .expandable-header {
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      color: #fff;
+    }
+
+    .expandable-header-text {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .expandable-arrow {
+      font-size: 16px;
+      color: #fff;
+      transform-origin: center;
+    }
+
+    .expandable-body {
+      height: 0;
+      overflow: hidden;
+      padding: 0 24px;
+      color: rgba(255,255,255,0.6);
+      font-size: 11px;
+      line-height: 1.8;
+    }
+
+    /* Toggle button */
+    .toggle-btn {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      cursor: none;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       DEMO 3: Magnetic button
+    ═══════════════════════════════════════════════════ */
+
+    .magnetic-wrap {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .magnetic-btn {
+      width: 160px;
+      height: 60px;
+      background: #111;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: none;
+      position: relative;
+    }
+
+    /* ═══════════════════════════════════════════════════
+       DEMO 4: Combined — Scroll-triggered card gallery
+       with hover interactions
+    ═══════════════════════════════════════════════════ */
+
+    .gallery-section {
+      min-height: 120vh;
+      padding: 80px 40px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      flex-direction: column;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .gallery-header {
+      text-align: center;
+      max-width: 500px;
+    }
+
+    .gallery-title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    .gallery-title-inner {
+      display: block;
+      transform: translateY(100%);
+    }
+
+    .gallery-desc {
+      font-size: 12px;
+      opacity: 0.5;
+      line-height: 1.7;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 200px);
+      gap: 20px;
+    }
+
+    .gallery-card {
+      height: 260px;
+      background: #f0f0f0;
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .gallery-card-fill {
+      position: absolute;
+      inset: 0;
+      background: #111;
+      transform: scaleY(0);
+      transform-origin: bottom;
+    }
+
+    .gallery-card-num {
+      position: absolute;
+      top: 16px; left: 16px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      opacity: 0.4;
+      z-index: 2;
+    }
+
+    .gallery-card-num-hover {
+      position: absolute;
+      top: 16px; left: 16px;
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      color: #fff;
+      opacity: 0;
+      z-index: 3;
+    }
+
+    /* Code hint */
+    .code-hint {
+      font-size: 10px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .outro {
+      min-height: 60vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 80px 40px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .outro-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .outro-sub {
+      font-size: 13px;
+      opacity: 0.5;
+      max-width: 440px;
+      text-align: center;
+      line-height: 1.7;
+    }
+
+    .challenge {
+      max-width: 560px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+      margin-top: 24px;
+    }
+
+    .challenge h2 { font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 10px; }
+    .challenge p  { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <!-- Custom cursor -->
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor-ring" id="cursor-ring"></div>
+
+  <nav class="top-nav">
+    <span class="nav-title">Exercise 10</span>
+    <span class="nav-sub">Interaction &amp; Everything Combined</span>
+  </nav>
+
+  <!-- ─── Intro ──────────────────────────────────────────── -->
+  <section class="intro">
+    <p class="exercise-label">Exercise 10 · Final Exercise</p>
+    <h1>Interaction &amp;<br>Combining Everything</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Combine hover/click interactions,
+      custom cursors, timeline animation, scroll-triggered reveals, and
+      parallax into cohesive, polished UI components. This is how
+      GSAP is used in professional production.
+    </p>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DEMO 1: Hover Cards
+  ═══════════════════════════════════════════════════════ -->
+  <section class="section">
+    <p class="section-label">Demo 01 — Hover Interactions</p>
+
+    <div class="hover-grid">
+      <div class="hover-card" data-hover="scale">
+        <div class="hover-card-bg"></div>
+        <span class="hover-card-label">Scale</span>
+        <span class="hover-card-label-dark">Scale</span>
+      </div>
+      <div class="hover-card" data-hover="fill">
+        <div class="hover-card-bg"></div>
+        <span class="hover-card-label">Fill</span>
+        <span class="hover-card-label-dark">Fill</span>
+      </div>
+      <div class="hover-card" data-hover="slide">
+        <div class="hover-card-bg"></div>
+        <span class="hover-card-label">Slide</span>
+        <span class="hover-card-label-dark">Slide</span>
+      </div>
+    </div>
+
+    <pre class="code-hint">// Hover animations with mouseenter/mouseleave
+card.addEventListener("mouseenter", () => {
+  gsap.to(card, { scale: 1.05, duration: 0.3, ease: "power2.out" });
+  gsap.to(fill,  { scaleY: 1,  duration: 0.4, ease: "power2.inOut" });
+});
+
+card.addEventListener("mouseleave", () => {
+  gsap.to(card, { scale: 1,   duration: 0.3 });
+  gsap.to(fill,  { scaleY: 0, duration: 0.3 });
+});</pre>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DEMO 2: Click Interactions (accordion)
+  ═══════════════════════════════════════════════════════ -->
+  <section class="section">
+    <p class="section-label">Demo 02 — Click Interaction (Accordion)</p>
+
+    <div class="click-demo">
+      <div class="expandable" id="expandable">
+        <div class="expandable-header" id="expand-trigger">
+          <span class="expandable-header-text">Click to expand</span>
+          <span class="expandable-arrow" id="expand-arrow">↓</span>
+        </div>
+        <div class="expandable-body" id="expand-body">
+          <p style="padding: 16px 0;">
+            This content was hidden. GSAP animated the height from
+            0 to its natural size — no max-height hacks needed.
+            The arrow rotated 180° on click using the same timeline.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <pre class="code-hint">// Accordion with timeline that toggles direction
+let expanded = false;
+const tl = gsap.timeline({ paused: true });
+
+tl.to("#body",  { height: "auto", duration: 0.4, ease: "power2.inOut" })
+  .to("#arrow", { rotation: 180,  duration: 0.3 }, 0); // at same time
+
+trigger.addEventListener("click", () => {
+  expanded = !expanded;
+  expanded ? tl.play() : tl.reverse();
+});</pre>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DEMO 3: Magnetic Button
+  ═══════════════════════════════════════════════════════ -->
+  <section class="section">
+    <p class="section-label">Demo 03 — Magnetic Button</p>
+
+    <div class="magnetic-wrap" id="magnetic-wrap">
+      <div class="magnetic-btn" id="magnetic-btn">
+        Hover me
+      </div>
+    </div>
+
+    <pre class="code-hint">// Magnetic effect: button follows cursor within its zone
+wrap.addEventListener("mousemove", (e) => {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width  / 2;
+  const cy = rect.top  + rect.height / 2;
+
+  const dx = (e.clientX - cx) * 0.4; // 40% pull strength
+  const dy = (e.clientY - cy) * 0.4;
+
+  gsap.to(btn, { x: dx, y: dy, duration: 0.4, ease: "power2.out" });
+});
+
+wrap.addEventListener("mouseleave", () => {
+  gsap.to(btn, { x: 0, y: 0, duration: 0.5, ease: "elastic.out(1, 0.5)" });
+});</pre>
+  </section>
+
+  <!-- ═══════════════════════════════════════════════════════
+       DEMO 4: Combined — Gallery with scroll + hover
+  ═══════════════════════════════════════════════════════ -->
+  <section class="gallery-section" id="gallery-section">
+    <p class="section-label">Demo 04 — Scroll + Hover Combined</p>
+
+    <div class="gallery-header">
+      <div class="gallery-title">
+        <span class="gallery-title-inner" id="gallery-title-inner">Selected Work</span>
+      </div>
+      <p class="gallery-desc">
+        Cards animate in on scroll, then respond to hover independently.
+        This is the pattern used in almost every portfolio site.
+      </p>
+    </div>
+
+    <div class="gallery-grid" id="gallery-grid">
+      <div class="gallery-card">
+        <div class="gallery-card-fill"></div>
+        <span class="gallery-card-num">01</span>
+        <span class="gallery-card-num-hover">01</span>
+      </div>
+      <div class="gallery-card">
+        <div class="gallery-card-fill"></div>
+        <span class="gallery-card-num">02</span>
+        <span class="gallery-card-num-hover">02</span>
+      </div>
+      <div class="gallery-card">
+        <div class="gallery-card-fill"></div>
+        <span class="gallery-card-num">03</span>
+        <span class="gallery-card-num-hover">03</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Outro ──────────────────────────────────────────── -->
+  <section class="outro">
+    <div class="outro-title">You've completed the curriculum.</div>
+    <div class="outro-sub">
+      You now know: tweens, easing, transforms, stagger, timelines,
+      scroll triggers, scrubbing, pinning, text reveals, parallax,
+      hover interactions, click animations, and how to combine them all.
+      The rest is practice.
+    </div>
+    <div class="challenge">
+      <h2>Final Challenge</h2>
+      <p>
+        Build a complete personal portfolio landing page using everything
+        from these exercises. It should include: (1) a hero with text reveals
+        on load, (2) a scroll-triggered project grid with hover fill effects,
+        (3) a pinned section with scrubbed content, and (4) a magnetic contact
+        button. Use <code>gsap.timeline({ defaults: {...} })</code> to keep
+        your code clean. Good luck.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── JavaScript ──────────────────────────────────────── -->
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  COMBINING GSAP TECHNIQUES                             │
+      │                                                        │
+      │  Key pattern: separate concerns                        │
+      │  1. Scroll animations → set up once with ScrollTrigger │
+      │  2. Hover animations  → add in event listeners         │
+      │  3. Click animations  → toggle timeline play/reverse   │
+      │  4. Continuous motion → use repeat: -1 or ticker       │
+      │                                                        │
+      │  gsap.ticker: GSAP's built-in animation loop           │
+      │  gsap.quickTo: optimized function for cursor tracking  │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // ── Custom cursor ────────────────────────────────────
+    // gsap.quickTo creates an optimized function for repeated calls.
+    // It's ideal for cursor following — more efficient than gsap.to in a loop.
+    const cursor     = document.getElementById('cursor');
+    const cursorRing = document.getElementById('cursor-ring');
+
+    const moveCursorX    = gsap.quickTo(cursor,     'x', { duration: 0.1, ease: 'power2.out' });
+    const moveCursorY    = gsap.quickTo(cursor,     'y', { duration: 0.1, ease: 'power2.out' });
+    const moveRingX      = gsap.quickTo(cursorRing, 'x', { duration: 0.35, ease: 'power2.out' });
+    const moveRingY      = gsap.quickTo(cursorRing, 'y', { duration: 0.35, ease: 'power2.out' });
+
+    window.addEventListener('mousemove', (e) => {
+      moveCursorX(e.clientX);
+      moveCursorY(e.clientY);
+      moveRingX(e.clientX);
+      moveRingY(e.clientY);
+    });
+
+
+    // ── DEMO 1: Hover cards ───────────────────────────────
+    document.querySelectorAll('.hover-card').forEach((card) => {
+      const bg        = card.querySelector('.hover-card-bg');
+      const labelDark = card.querySelector('.hover-card-label-dark');
+      const labelLight = card.querySelector('.hover-card-label');
+      const type = card.dataset.hover;
+
+      // Build a hover timeline for each card
+      const hoverTl = gsap.timeline({ paused: true });
+
+      if (type === 'scale') {
+        hoverTl.to(card, { scale: 1.06, duration: 0.3, ease: 'power2.out' });
+
+      } else if (type === 'fill') {
+        hoverTl
+          .to(bg,         { scaleY: 1,  duration: 0.4, ease: 'power2.inOut' })
+          .to(labelLight, { opacity: 0, duration: 0.2 }, 0)
+          .to(labelDark,  { opacity: 1, duration: 0.2 }, 0.2);
+
+      } else if (type === 'slide') {
+        hoverTl
+          .to(bg,         { scaleX: 1, duration: 0.4, ease: 'power2.inOut' })
+          .to(labelLight, { x: 10, opacity: 0, duration: 0.2 }, 0)
+          .to(labelDark,  { x: 0,  opacity: 1, duration: 0.3 }, 0.15);
+      }
+
+      // Wire up events — play forward on enter, reverse on leave
+      card.addEventListener('mouseenter', () => hoverTl.play());
+      card.addEventListener('mouseleave', () => hoverTl.reverse());
+    });
+
+    // Slide card init: start bg from left
+    document.querySelector('[data-hover="slide"] .hover-card-bg')
+      .style.transformOrigin = 'left';
+
+
+    // ── DEMO 2: Accordion ─────────────────────────────────
+    let expanded = false;
+    const expandBody  = document.getElementById('expand-body');
+    const expandArrow = document.getElementById('expand-arrow');
+
+    // Build the accordion timeline — starts paused
+    const accordionTl = gsap.timeline({ paused: true });
+
+    accordionTl
+      .to(expandBody,  { height: 'auto', duration: 0.4, ease: 'power2.inOut' })
+      .to(expandArrow, { rotation: 180,  duration: 0.3, ease: 'power2.inOut' }, 0);
+      // The 0 position param means: start at same time as previous tween
+
+    document.getElementById('expand-trigger').addEventListener('click', () => {
+      expanded = !expanded;
+      // Toggle: play forward when expanding, reverse when collapsing
+      expanded ? accordionTl.play() : accordionTl.reverse();
+    });
+
+
+    // ── DEMO 3: Magnetic button ───────────────────────────
+    const magneticWrap = document.getElementById('magnetic-wrap');
+    const magneticBtn  = document.getElementById('magnetic-btn');
+
+    magneticWrap.addEventListener('mousemove', (e) => {
+      const rect = magneticBtn.getBoundingClientRect();
+      const centerX = rect.left + rect.width  / 2;
+      const centerY = rect.top  + rect.height / 2;
+
+      // Calculate distance from cursor to button center
+      const deltaX = (e.clientX - centerX) * 0.45; // pull strength
+      const deltaY = (e.clientY - centerY) * 0.45;
+
+      gsap.to(magneticBtn, {
+        x: deltaX,
+        y: deltaY,
+        duration: 0.4,
+        ease: 'power2.out'
+      });
+
+      // Also expand cursor ring near magnetic button
+      gsap.to(cursorRing, { scale: 2.5, duration: 0.3 });
+    });
+
+    magneticWrap.addEventListener('mouseleave', () => {
+      // Spring back to original position on leave
+      gsap.to(magneticBtn, {
+        x: 0, y: 0,
+        duration: 0.6,
+        ease: 'elastic.out(1, 0.5)'
+      });
+
+      gsap.to(cursorRing, { scale: 1, duration: 0.3 });
+    });
+
+
+    // ── DEMO 4: Scroll-triggered gallery with hover ───────
+
+    // Gallery title reveal (line mask)
+    gsap.from('#gallery-title-inner', {
+      y: '100%',
+      duration: 0.8,
+      ease: 'power4.out',
+      scrollTrigger: {
+        trigger: '#gallery-section',
+        start: 'top 75%',
+      }
+    });
+
+    // Cards stagger in on scroll
+    gsap.to('.gallery-card', {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      stagger: 0.15,
+      ease: 'power3.out',
+      scrollTrigger: {
+        trigger: '#gallery-grid',
+        start: 'top 80%',
+      }
+    });
+
+    // Hover interactions for gallery cards
+    document.querySelectorAll('.gallery-card').forEach((card) => {
+      const fill      = card.querySelector('.gallery-card-fill');
+      const numLight  = card.querySelector('.gallery-card-num');
+      const numDark   = card.querySelector('.gallery-card-num-hover');
+
+      const cardHover = gsap.timeline({ paused: true });
+
+      cardHover
+        .to(fill,     { scaleY: 1, duration: 0.5, ease: 'power2.inOut' })
+        .to(numLight, { opacity: 0, duration: 0.2 }, 0)
+        .to(numDark,  { opacity: 1, duration: 0.3 }, 0.15)
+        .to(card,     { y: -8, duration: 0.3, ease: 'power2.out' }, 0);
+
+      card.addEventListener('mouseenter', () => cardHover.play());
+      card.addEventListener('mouseleave', () => cardHover.reverse());
+    });
+  </script>
+
+</body>
+</html>

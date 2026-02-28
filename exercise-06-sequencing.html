@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 06 — Complex Sequencing</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      gap: 60px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 640px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      text-align: left;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 16px;
+    }
+
+    /* ── Card UI scene ───────────────────────────────────── */
+    .ui-scene {
+      width: 100%;
+      height: 360px;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Nav bar */
+    .ui-nav {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      background: #111;
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 12px;
+      transform: translateY(-44px); /* hidden above */
+    }
+
+    .ui-nav-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #fff;
+      opacity: 0.6;
+    }
+
+    .ui-nav-line {
+      flex: 1;
+      height: 1px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    /* Hero headline */
+    .ui-hero {
+      position: absolute;
+      top: 80px; left: 40px;
+      opacity: 0;
+    }
+
+    .ui-hero-title {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .ui-hero-sub {
+      font-size: 12px;
+      opacity: 0.5;
+      letter-spacing: 0.05em;
+    }
+
+    /* Cards */
+    .ui-cards {
+      position: absolute;
+      bottom: 24px; left: 20px; right: 20px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .ui-card {
+      height: 72px;
+      background: #fff;
+      border: 1px solid #e0e0e0;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    /* CTA Button */
+    .ui-cta {
+      position: absolute;
+      top: 160px; left: 40px;
+      background: #111;
+      color: #fff;
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 10px 20px;
+      border: none;
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    /* ── Loading sequence scene ──────────────────────────── */
+    .load-scene {
+      width: 100%;
+      height: 160px;
+      border: 1px solid #e0e0e0;
+      background: #fafafa;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .loader-dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .loader-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: #111;
+      scale: 0;
+    }
+
+    .loader-text {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0;
+    }
+
+    /* ─── Controls ──────────────────────────────────────── */
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.7; }
+    button.outline { background: #fff; color: #111; border: 1px solid #111; }
+
+    .code-hint {
+      font-size: 10px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+    }
+
+    .callout {
+      background: #f5f5f5;
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    .challenge {
+      max-width: 640px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="exercise-label">Exercise 06 · GSAP Intermediate</p>
+    <h1>Complex Sequencing</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Build multi-step, realistic UI animations
+      using timeline labels, defaults, callbacks, and the position parameter.
+      Learn to think in choreography — coordinating many elements into one
+      cohesive motion sequence.
+    </p>
+  </header>
+
+  <section class="stage">
+
+    <div class="callout">
+      <strong>Choreography thinking:</strong>
+      Good motion design works like music — different elements play their parts
+      at the right moment. Timelines let you orchestrate this precisely.
+      Labels act like named bookmarks; callbacks let you trigger logic
+      at specific moments; <code>defaults</code> prevent repetition.
+    </div>
+
+    <!-- ── Demo 1: UI Page Intro ──────────────────────────── -->
+    <div>
+      <p class="section-label">Part 1 — UI Page Intro Animation</p>
+
+      <div class="ui-scene">
+        <!-- Nav -->
+        <div class="ui-nav" id="ui-nav">
+          <div class="ui-nav-dot"></div>
+          <div class="ui-nav-dot"></div>
+          <div class="ui-nav-dot"></div>
+          <div class="ui-nav-line"></div>
+        </div>
+
+        <!-- Hero content -->
+        <div class="ui-hero" id="ui-hero">
+          <div class="ui-hero-title">Interaction<br>Design</div>
+          <div class="ui-hero-sub">UXDG 320 · SCAD</div>
+        </div>
+
+        <!-- CTA -->
+        <button class="ui-cta" id="ui-cta">Get Started</button>
+
+        <!-- Cards -->
+        <div class="ui-cards">
+          <div class="ui-card" id="ui-card-1"></div>
+          <div class="ui-card" id="ui-card-2"></div>
+          <div class="ui-card" id="ui-card-3"></div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-ui-play">Play Intro</button>
+        <button id="btn-ui-reverse">Reverse</button>
+        <button class="outline" id="btn-ui-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">const tl = gsap.timeline({
+  defaults: { duration: 0.5, ease: "power2.out" }  // shared defaults
+});
+
+tl.addLabel("start")
+  .to("#nav",   { y: 0 },                    "start")
+  .to("#hero",  { opacity: 1, y: 0 },        "start+=0.3")
+  .to("#cta",   { opacity: 1, y: 0 },        "start+=0.5")
+  .addLabel("cards")
+  .to(".card",  { opacity: 1, y: 0,
+                  stagger: 0.1 },            "cards")
+  .call(() => console.log("intro done!"))   // callback on finish</pre>
+    </div>
+
+    <!-- ── Demo 2: Looping Loader ────────────────────────── -->
+    <div>
+      <p class="section-label">Part 2 — Looping Loader (repeat + yoyo)</p>
+
+      <div class="load-scene">
+        <div class="loader-dots">
+          <div class="loader-dot" id="ld-1"></div>
+          <div class="loader-dot" id="ld-2"></div>
+          <div class="loader-dot" id="ld-3"></div>
+        </div>
+        <div class="loader-text" id="loader-text">Loading</div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-loader-start">Start Loader</button>
+        <button id="btn-loader-stop">Stop</button>
+      </div>
+
+      <pre class="code-hint">const tl = gsap.timeline({
+  repeat: -1,    // repeat forever (-1 = infinite)
+  yoyo: true,    // play forward then backward each cycle
+  defaults: { ease: "power2.inOut", duration: 0.4 }
+});
+
+tl.to(".dot", { scale: 1, stagger: 0.1 })
+  .to(".text", { opacity: 1 }, 0);   // at absolute position 0 = start</pre>
+    </div>
+
+    <!-- ── Demo 3: Callbacks & onStart / onComplete ──────── -->
+    <div>
+      <p class="section-label">Part 3 — Lifecycle Callbacks</p>
+
+      <div id="callback-log" style="
+        min-height: 80px;
+        background: #f5f5f5;
+        border: 1px solid #e0e0e0;
+        padding: 14px 16px;
+        font-size: 11px;
+        line-height: 2;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      ">
+        <span style="opacity:0.3">← Run the animation to see callback events</span>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-cb-run">Run with Callbacks</button>
+        <button class="outline" id="btn-cb-clear">Clear Log</button>
+      </div>
+
+      <pre class="code-hint">const tl = gsap.timeline({
+  onStart:    () => log("Timeline started"),
+  onComplete: () => log("Timeline complete"),
+  onRepeat:   () => log("Timeline repeated")
+});
+
+tl.to("#el", { x: 100,
+  onStart:    () => log("Tween A started"),
+  onComplete: () => log("Tween A done")
+})
+  .to("#el2", { x: 100 })</pre>
+    </div>
+
+  </section>
+
+  <!-- ─── Challenge ───────────────────────────────────── -->
+  <div class="challenge">
+    <h2>Challenge Extension</h2>
+    <p>
+      Build a "success notification" animation: a panel slides in from
+      the bottom-right, shows a checkmark icon that scales in with
+      <code>back.out</code>, then displays a short message. After 2 seconds
+      (use <code>tl.to({}, { duration: 2 })</code> as a delay), the panel
+      slides back out. The whole thing should be triggered by a button click
+      and be repeatable.
+    </p>
+  </div>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  ADVANCED TIMELINE OPTIONS                             │
+      │                                                        │
+      │  defaults: {}    → shared vars for all tweens          │
+      │  repeat: -1      → infinite loop                       │
+      │  yoyo: true      → reverse on each odd repeat          │
+      │  delay: 0.5      → wait before timeline starts         │
+      │                                                        │
+      │  LABELS                                                │
+      │  tl.addLabel("name")    → bookmark at current position │
+      │  tl.to(el, {}, "name")  → add tween at label          │
+      │  tl.to(el, {}, "name+=0.2") → 0.2s after label        │
+      │                                                        │
+      │  CALLBACKS                                             │
+      │  onStart / onComplete / onRepeat / onUpdate            │
+      │  Can be on the timeline or on individual tweens        │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // ── Demo 1: UI Page Intro ────────────────────────────
+    const uiTl = gsap.timeline({
+      paused: true,
+      defaults: { duration: 0.5, ease: 'power2.out' }
+    });
+
+    uiTl
+      .addLabel('start')
+      .to('#ui-nav',   { y: 0 },                               'start')
+      .to('#ui-hero',  { opacity: 1, y: 0 },                   'start+=0.3')
+      .to('#ui-cta',   { opacity: 1, y: 0 },                   'start+=0.5')
+      .addLabel('cards')
+      .to('.ui-card',  { opacity: 1, y: 0, stagger: 0.1 },     'cards');
+
+    document.getElementById('btn-ui-play').addEventListener('click', () => uiTl.play());
+    document.getElementById('btn-ui-reverse').addEventListener('click', () => uiTl.reverse());
+    document.getElementById('btn-ui-reset').addEventListener('click', () => uiTl.progress(0).pause());
+
+
+    // ── Demo 2: Loader ───────────────────────────────────
+    let loaderTl;
+
+    document.getElementById('btn-loader-start').addEventListener('click', () => {
+      if (loaderTl) loaderTl.kill();
+
+      // Entrance animation first (not looping)
+      const entranceTl = gsap.timeline({
+        onComplete: startLoop
+      });
+
+      entranceTl
+        .to('#loader-text', { opacity: 1, duration: 0.4 })
+        .to(['#ld-1', '#ld-2', '#ld-3'], {
+          scale: 1,
+          duration: 0.4,
+          stagger: 0.1,
+          ease: 'back.out(1.5)'
+        }, '-=0.2');
+    });
+
+    function startLoop() {
+      loaderTl = gsap.timeline({
+        repeat: -1,
+        yoyo: true,
+        defaults: { ease: 'power2.inOut', duration: 0.4 }
+      });
+
+      loaderTl.to(['#ld-1', '#ld-2', '#ld-3'], {
+        y: -12,
+        stagger: 0.1
+      });
+    }
+
+    document.getElementById('btn-loader-stop').addEventListener('click', () => {
+      if (loaderTl) {
+        loaderTl.kill();
+        gsap.to(['#ld-1', '#ld-2', '#ld-3'], {
+          scale: 0, y: 0, duration: 0.3, stagger: 0.05
+        });
+        gsap.to('#loader-text', { opacity: 0, duration: 0.3 });
+      }
+    });
+
+
+    // ── Demo 3: Callbacks ────────────────────────────────
+    const logEl = document.getElementById('callback-log');
+
+    function addLog(msg, color = '#111') {
+      const line = document.createElement('span');
+      line.style.color = color;
+      const time = performance.now().toFixed(0);
+      line.textContent = `[${time}ms] ${msg}`;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    document.getElementById('btn-cb-run').addEventListener('click', () => {
+      // Clear previous log
+      logEl.innerHTML = '';
+
+      // Create a dummy element for demo animation (invisible)
+      const dummyA = { val: 0 };
+      const dummyB = { val: 0 };
+
+      const tl = gsap.timeline({
+        onStart:    () => addLog('Timeline → onStart fired'),
+        onComplete: () => addLog('Timeline → onComplete fired', '#888'),
+      });
+
+      tl.to(dummyA, {
+        val: 1,
+        duration: 0.8,
+        onStart:    () => addLog('  Tween A → onStart'),
+        onUpdate:   () => {},  // silent (would spam the log)
+        onComplete: () => addLog('  Tween A → onComplete')
+      })
+      .to(dummyB, {
+        val: 1,
+        duration: 0.6,
+        onStart:    () => addLog('  Tween B → onStart'),
+        onComplete: () => addLog('  Tween B → onComplete')
+      });
+    });
+
+    document.getElementById('btn-cb-clear').addEventListener('click', () => {
+      logEl.innerHTML = '<span style="opacity:0.3">← Run the animation to see callback events</span>';
+    });
+  </script>
+
+</body>
+</html>

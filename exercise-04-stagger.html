@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 04 — Stagger Animations</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      gap: 60px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 640px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      text-align: left;
+    }
+
+    /* ─── Stage ─────────────────────────────────────────── */
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 16px;
+    }
+
+    /* ── Box row for linear stagger ──────────────────────── */
+    .box-row {
+      display: flex;
+      gap: 10px;
+      padding: 20px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+    }
+
+    .item {
+      width: 48px;
+      height: 48px;
+      background: #111;
+      flex-shrink: 0;
+      opacity: 0;         /* hidden by default — stagger will reveal them */
+      transform: translateY(20px); /* slightly below — stagger will lift them */
+    }
+
+    /* ── Grid for 2D stagger ─────────────────────────────── */
+    .box-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      padding: 20px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+    }
+
+    .grid-item {
+      aspect-ratio: 1;
+      background: #111;
+      opacity: 0;
+      transform: scale(0);
+    }
+
+    /* ── Text stagger ────────────────────────────────────── */
+    .word-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 30px 20px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+    }
+
+    .word {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    /* ─── Controls ──────────────────────────────────────── */
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    button {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.7; }
+    button.outline { background: #fff; color: #111; border: 1px solid #111; }
+
+    .code-hint {
+      font-size: 10px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+      margin-top: 8px;
+    }
+
+    .challenge {
+      max-width: 640px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+
+    .callout {
+      background: #f5f5f5;
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .callout strong { display: block; margin-bottom: 4px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="exercise-label">Exercise 04 · GSAP Foundations</p>
+    <h1>Stagger Animations</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Use the <code>stagger</code> property
+      to animate a group of elements with sequential, offset delays — creating
+      a cascading effect with a single tween.
+    </p>
+  </header>
+
+  <section class="stage">
+
+    <!-- Concept Callout -->
+    <div class="callout">
+      <strong>Why stagger?</strong>
+      Without stagger, all elements in a selection animate at the same time.
+      Stagger adds a time offset between each element's start, making groups
+      feel organic and intentional. It replaces writing multiple tweens with
+      different <code>delay</code> values by hand.
+    </div>
+
+    <!-- ── Part 1: Linear Row Stagger ─────────────────── -->
+    <div>
+      <p class="section-label">Part 1 — Linear Stagger (list reveal)</p>
+
+      <div class="box-row">
+        <!-- 8 items — all targeted by class "item" -->
+        <div class="item"></div>
+        <div class="item"></div>
+        <div class="item"></div>
+        <div class="item"></div>
+        <div class="item"></div>
+        <div class="item"></div>
+        <div class="item"></div>
+        <div class="item"></div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button id="btn-stagger">Animate In</button>
+        <button id="btn-stagger-reverse">Animate Out</button>
+        <button class="outline" id="btn-stagger-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">// Animating ALL ".item" elements with stagger:
+gsap.to(".item", {
+  opacity: 1,
+  y: 0,
+  duration: 0.5,
+  stagger: 0.08,      // 80ms delay between each item
+  ease: "power2.out"
+});</pre>
+    </div>
+
+    <!-- ── Part 2: Stagger from Center ────────────────── -->
+    <div>
+      <p class="section-label">Part 2 — Stagger From (start point control)</p>
+
+      <div class="box-row" id="stagger-from-row">
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+        <div class="item sf"></div>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button data-from="start">From Start</button>
+        <button data-from="center">From Center</button>
+        <button data-from="end">From End</button>
+        <button data-from="random">Random</button>
+        <button class="outline" id="btn-from-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">gsap.to(".sf", {
+  opacity: 1, y: 0, duration: 0.5,
+  stagger: {
+    each: 0.08,
+    from: "center"  // "start" | "end" | "center" | "random"
+  }
+});</pre>
+    </div>
+
+    <!-- ── Part 3: 2D Grid Stagger ────────────────────── -->
+    <div>
+      <p class="section-label">Part 3 — 2D Grid Stagger</p>
+
+      <div class="box-grid" id="grid">
+        <!-- 40 grid items generated by JS below -->
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button data-grid="start">From Corner</button>
+        <button data-grid="center">From Center</button>
+        <button data-grid="end">From End</button>
+        <button class="outline" id="btn-grid-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">gsap.to(".grid-item", {
+  opacity: 1, scale: 1, duration: 0.4,
+  stagger: {
+    each: 0.03,
+    from: "center",
+    grid: "auto"    // tells GSAP it's a 2D grid
+  }
+});</pre>
+    </div>
+
+    <!-- ── Part 4: Word Stagger ───────────────────────── -->
+    <div>
+      <p class="section-label">Part 4 — Word-by-Word Text Reveal</p>
+
+      <div class="word-row">
+        <span class="word">Motion</span>
+        <span class="word">makes</span>
+        <span class="word">meaning</span>
+        <span class="word">visible.</span>
+      </div>
+
+      <div class="controls" style="margin-top: 12px;">
+        <button id="btn-words-in">Reveal Words</button>
+        <button class="outline" id="btn-words-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">gsap.to(".word", {
+  opacity: 1,
+  y: 0,
+  duration: 0.6,
+  stagger: 0.12,
+  ease: "power3.out"
+});</pre>
+    </div>
+
+  </section>
+
+  <!-- ─── Challenge ───────────────────────────────────── -->
+  <div class="challenge">
+    <h2>Challenge Extension</h2>
+    <p>
+      Add an <code>onComplete</code> callback to the word stagger that
+      runs after the last word finishes animating in. Use it to trigger a
+      subtle pulse on the whole phrase (<code>scale: 1.02</code> then back
+      to <code>scale: 1</code>). Then try animating the words back out in
+      reverse using <code>stagger: { each: 0.08, from: "end" }</code>.
+    </p>
+  </div>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  STAGGER OPTIONS                                       │
+      │                                                        │
+      │  stagger: 0.1         → shorthand, 100ms between each  │
+      │  stagger: {           → full options object:           │
+      │    each: 0.1,         →   time between each item       │
+      │    from: "center",    →   start point                  │
+      │    grid: "auto",      →   for 2D grid layouts          │
+      │    ease: "power2",    →   eases the stagger offset     │
+      │  }                                                     │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    // ── Build the 2D grid ────────────────────────────────
+    const grid = document.getElementById('grid');
+    for (let i = 0; i < 40; i++) {
+      const el = document.createElement('div');
+      el.className = 'grid-item';
+      grid.appendChild(el);
+    }
+
+
+    // ── Part 1: Linear stagger ───────────────────────────
+    document.getElementById('btn-stagger').addEventListener('click', () => {
+      gsap.to('.item', {
+        opacity: 1,
+        y: 0,
+        duration: 0.5,
+        stagger: 0.08,      // simple shorthand: seconds between each
+        ease: 'power2.out'
+      });
+    });
+
+    document.getElementById('btn-stagger-reverse').addEventListener('click', () => {
+      gsap.to('.item', {
+        opacity: 0,
+        y: 20,
+        duration: 0.4,
+        stagger: { each: 0.06, from: 'end' }, // reverse direction
+        ease: 'power2.in'
+      });
+    });
+
+    document.getElementById('btn-stagger-reset').addEventListener('click', () => {
+      gsap.set('.item', { opacity: 0, y: 20 });
+    });
+
+
+    // ── Part 2: Stagger from ─────────────────────────────
+    document.querySelectorAll('[data-from]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        // First reset
+        gsap.set('.sf', { opacity: 0, y: 20 });
+
+        gsap.to('.sf', {
+          opacity: 1,
+          y: 0,
+          duration: 0.5,
+          stagger: {
+            each: 0.08,
+            from: btn.dataset.from  // 'start', 'center', 'end', or 'random'
+          },
+          ease: 'power2.out'
+        });
+      });
+    });
+
+    document.getElementById('btn-from-reset').addEventListener('click', () => {
+      gsap.set('.sf', { opacity: 0, y: 20 });
+    });
+
+
+    // ── Part 3: 2D Grid stagger ──────────────────────────
+    document.querySelectorAll('[data-grid]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gsap.set('.grid-item', { opacity: 0, scale: 0 });
+
+        gsap.to('.grid-item', {
+          opacity: 1,
+          scale: 1,
+          duration: 0.4,
+          stagger: {
+            each: 0.03,
+            from: btn.dataset.grid,  // 'start', 'center', 'end'
+            grid: 'auto'             // GSAP auto-detects grid dimensions
+          },
+          ease: 'back.out(1.2)'
+        });
+      });
+    });
+
+    document.getElementById('btn-grid-reset').addEventListener('click', () => {
+      gsap.set('.grid-item', { opacity: 0, scale: 0 });
+    });
+
+
+    // ── Part 4: Word stagger ─────────────────────────────
+    document.getElementById('btn-words-in').addEventListener('click', () => {
+      gsap.to('.word', {
+        opacity: 1,
+        y: 0,
+        duration: 0.6,
+        stagger: 0.12,
+        ease: 'power3.out'
+      });
+    });
+
+    document.getElementById('btn-words-reset').addEventListener('click', () => {
+      gsap.set('.word', { opacity: 0, y: 16 });
+    });
+  </script>
+
+</body>
+</html>

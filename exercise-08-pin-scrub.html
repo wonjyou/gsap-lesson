@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 08 — Pinning & Scrubbing</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+    }
+
+    /* ─── Nav ────────────────────────────────────────────── */
+    .top-nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 44px;
+      background: #fff;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      padding: 0 40px;
+      gap: 16px;
+      z-index: 200;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+    }
+
+    .top-nav .title { font-weight: 700; }
+    .top-nav .sub { opacity: 0.4; }
+
+    /* Scroll progress bar in nav */
+    .progress-track {
+      flex: 1;
+      height: 2px;
+      background: #e0e0e0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: #111;
+      width: 0%;
+    }
+
+    /* ─── Generic spacer ─────────────────────────────────── */
+    .spacer {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 16px;
+      padding: 40px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      max-width: 540px;
+    }
+
+    /* ─── DEMO 1: Scrub — element moves with scroll ───────── */
+    /*
+      The scrub demo needs a tall container so there's scroll distance.
+      The inner element's animation is tied to how far you've scrolled.
+    */
+    .scrub-section {
+      height: 300vh; /* 3x viewport = lots of scroll room */
+      position: relative;
+    }
+
+    .scrub-sticky {
+      /* This element sticks in the viewport while we scroll the container */
+      position: sticky;
+      top: 44px; /* below nav */
+      height: calc(100vh - 44px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 40px;
+      border-top: 1px solid #e0e0e0;
+      overflow: hidden;
+    }
+
+    .scrub-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.3;
+      text-align: center;
+    }
+
+    .scrub-track {
+      width: 80%;
+      max-width: 500px;
+      height: 60px;
+      background: #f0f0f0;
+      position: relative;
+    }
+
+    .scrub-dot {
+      width: 60px;
+      height: 60px;
+      background: #111;
+      position: absolute;
+      left: 0;
+    }
+
+    .scrub-progress-text {
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    /* ─── DEMO 2: Pinned panel ────────────────────────────── */
+    .pin-section {
+      height: 400vh;
+      position: relative;
+    }
+
+    .pinned-panel {
+      /* GSAP will pin this and unpin it automatically */
+      height: 100vh;
+      background: #111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 32px;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .pin-title {
+      font-size: clamp(24px, 4vw, 40px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      text-align: center;
+    }
+
+    /* Steps that appear as you scroll through the pin */
+    .pin-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+      max-width: 400px;
+      padding: 0 40px;
+    }
+
+    .pin-step {
+      font-size: 13px;
+      line-height: 1.6;
+      opacity: 0;
+      transform: translateX(-20px);
+      border-left: 2px solid rgba(255,255,255,0.3);
+      padding-left: 12px;
+    }
+
+    /* ─── DEMO 3: Scrub value display ────────────────────── */
+    .scrub-value-section {
+      height: 300vh;
+      position: relative;
+    }
+
+    .scrub-value-sticky {
+      position: sticky;
+      top: 44px;
+      height: calc(100vh - 44px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .sv-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      border-right: 1px solid #e0e0e0;
+      padding: 40px;
+    }
+
+    .sv-number {
+      font-size: 80px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+    }
+
+    .sv-label {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+    }
+
+    .sv-right {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 40px;
+    }
+
+    .sv-box {
+      width: 80px;
+      height: 80px;
+      background: #111;
+    }
+
+    .code-hint {
+      font-size: 10px;
+      background: rgba(255,255,255,0.1);
+      border-left: 2px solid rgba(255,255,255,0.3);
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+      color: #fff;
+      max-width: 500px;
+      width: calc(100% - 80px);
+    }
+
+    .code-hint.dark {
+      background: #f5f5f5;
+      border-left-color: #111;
+      color: #111;
+    }
+
+    .outro {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 40px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    .outro h2 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .outro p {
+      font-size: 13px;
+      line-height: 1.8;
+      opacity: 0.5;
+      max-width: 460px;
+      text-align: center;
+    }
+
+    .challenge {
+      max-width: 540px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+      margin-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <!-- Nav with scroll progress bar -->
+  <nav class="top-nav">
+    <span class="title">Exercise 08</span>
+    <span class="sub">Scrub &amp; Pin</span>
+    <div class="progress-track">
+      <div class="progress-fill" id="page-progress"></div>
+    </div>
+  </nav>
+
+  <!-- ─── Intro ──────────────────────────────────────────── -->
+  <div class="spacer">
+    <p class="exercise-label">Exercise 08 · ScrollTrigger</p>
+    <h1>Pinning &amp;<br>Scrubbing</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Use <code>scrub</code> to tie
+      animation progress directly to scroll position, and <code>pin</code>
+      to lock a section in the viewport while the user scrolls through it.
+      These are the foundation of scroll-driven storytelling.
+    </p>
+  </div>
+
+  <!-- ─── DEMO 1: Scrub ──────────────────────────────────── -->
+  <section class="scrub-section" id="scrub-section">
+    <div class="scrub-sticky">
+      <p class="scrub-label">Demo 01 — Scrub: animation tied to scroll position</p>
+
+      <div class="scrub-progress-text" id="scrub-pct">0%</div>
+
+      <div class="scrub-track">
+        <div class="scrub-dot" id="scrub-dot"></div>
+      </div>
+
+      <pre class="code-hint dark">scrollTrigger: {
+  trigger: "#scrub-section",
+  start: "top top",     // when section top hits viewport top
+  end: "bottom bottom", // when section bottom hits viewport bottom
+  scrub: true,          // animation syncs with scroll position
+  // scrub: 1 → adds 1-second smoothing/lag
+}</pre>
+    </div>
+  </section>
+
+  <!-- ─── DEMO 2: Pinned Panel ───────────────────────────── -->
+  <section class="pin-section" id="pin-section">
+    <div class="pinned-panel" id="pinned-panel">
+      <div class="pin-title">This panel is pinned.<br>Scroll to advance.</div>
+
+      <!-- Steps revealed during pin -->
+      <div class="pin-steps">
+        <div class="pin-step" id="ps-1">Step 1: ScrollTrigger detects the panel entering the viewport.</div>
+        <div class="pin-step" id="ps-2">Step 2: The panel is "pinned" — it stays fixed while you scroll.</div>
+        <div class="pin-step" id="ps-3">Step 3: Content animates in sync with scroll progress.</div>
+        <div class="pin-step" id="ps-4">Step 4: Once enough scroll distance has passed, the pin releases.</div>
+      </div>
+
+      <pre class="code-hint">scrollTrigger: {
+  trigger: "#pinned-panel",
+  start: "top top",
+  end: "+=300%",   // stay pinned for 3x the panel height of scroll
+  pin: true,       // pin the element in place
+  scrub: 1,        // smooth scrub
+}</pre>
+    </div>
+  </section>
+
+  <!-- ─── DEMO 3: Scrub with transforms ─────────────────── -->
+  <section class="scrub-value-section" id="sv-section">
+    <div class="scrub-value-sticky">
+      <div class="sv-left">
+        <div class="sv-number" id="sv-num">0</div>
+        <div class="sv-label">scroll progress %</div>
+      </div>
+      <div class="sv-right">
+        <div class="sv-box" id="sv-box"></div>
+        <div class="sv-label">rotates &amp; scales with scroll</div>
+        <pre class="code-hint dark" style="font-size:9px;">// Scrub drives multiple properties:
+gsap.to("#sv-box", {
+  rotation: 360,
+  scale: 2,
+  scrollTrigger: {
+    trigger: "#sv-section",
+    start: "top top",
+    end: "bottom bottom",
+    scrub: 1
+  }
+});</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Outro ──────────────────────────────────────────── -->
+  <section class="outro">
+    <h2>You've reached the end.</h2>
+    <p>
+      Scrub ties animation to scroll position — making the user's scroll
+      act as a playhead. Pin holds a section in place while the rest of the
+      page passes it. Together, these create scroll-driven experiences.
+    </p>
+    <div class="challenge">
+      <h2>Challenge Extension</h2>
+      <p>
+        Build a horizontal scrolling section: pin a container, then use
+        <code>scrub</code> to animate a row of cards with
+        <code>x: "-300%"</code> — making it feel like horizontal scrolling
+        while the page scrolls vertically. Hint: the container height should
+        be tall enough (<code>400vh</code>) to give enough scroll room.
+      </p>
+    </div>
+  </section>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  SCRUB                                                 │
+      │  scrub: true    → animation progress = scroll progress │
+      │  scrub: 0.5     → 0.5s smoothing lag (feels buttery)  │
+      │  scrub: 2       → 2s smoothing lag (very smooth)       │
+      │                                                        │
+      │  PIN                                                   │
+      │  pin: true      → the trigger element is pinned        │
+      │  pin: "#other"  → pin a different element              │
+      │  pinSpacing     → true (default) adds scroll space     │
+      │                   false = no extra space added         │
+      │                                                        │
+      │  IMPORTANT: scrub + pin = scroll-driven storytelling  │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    gsap.registerPlugin(ScrollTrigger);
+
+
+    // ── Page progress bar ────────────────────────────────
+    gsap.to('#page-progress', {
+      width: '100%',
+      ease: 'none',
+      scrollTrigger: {
+        trigger: 'body',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true
+      }
+    });
+
+
+    // ── Demo 1: Scrub dot ────────────────────────────────
+    // The dot moves from left to right as you scroll through the section.
+    // scrub: true means the dot position exactly mirrors scroll progress.
+    gsap.to('#scrub-dot', {
+      x: 'calc(100% + 440px)', // travels across the track
+      ease: 'none',            // no easing — we want linear scroll mapping
+      scrollTrigger: {
+        trigger: '#scrub-section',
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+        onUpdate: (self) => {
+          // self.progress is a 0-1 value representing scroll completion
+          document.getElementById('scrub-pct').textContent =
+            Math.round(self.progress * 100) + '%';
+        }
+      }
+    });
+
+
+    // ── Demo 2: Pinned panel ──────────────────────────────
+    // The panel stays fixed. A timeline scrubs through 4 step reveals.
+    const pinTl = gsap.timeline({
+      scrollTrigger: {
+        trigger: '#pin-section',
+        start: 'top top',
+        end: '+=300%',   // 3x viewport height of scroll distance
+        pin: true,       // pin the pinned-panel element (or its parent)
+        scrub: 1,        // 1 second smoothing
+        // markers: true
+      }
+    });
+
+    // Steps animate in as you scroll through the pinned section
+    pinTl
+      .to('#ps-1', { opacity: 1, x: 0, duration: 1 })
+      .to('#ps-2', { opacity: 1, x: 0, duration: 1 })
+      .to('#ps-3', { opacity: 1, x: 0, duration: 1 })
+      .to('#ps-4', { opacity: 1, x: 0, duration: 1 });
+
+
+    // ── Demo 3: Rotating/scaling box ─────────────────────
+    // Multiple properties driven by a single scrubbed ScrollTrigger
+    const svST = {
+      trigger: '#sv-section',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: 1,
+    };
+
+    gsap.to('#sv-box', {
+      rotation: 360,
+      scale: 2,
+      ease: 'none',
+      scrollTrigger: svST
+    });
+
+    // Update number display using onUpdate
+    ScrollTrigger.create({
+      trigger: '#sv-section',
+      start: 'top top',
+      end: 'bottom bottom',
+      scrub: true,
+      onUpdate: (self) => {
+        document.getElementById('sv-num').textContent =
+          Math.round(self.progress * 100);
+      }
+    });
+  </script>
+
+</body>
+</html>

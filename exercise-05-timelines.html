@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Exercise 05 — Timelines</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Courier New', monospace;
+      background: #fff;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 60px 40px;
+      gap: 60px;
+    }
+
+    header {
+      text-align: center;
+      max-width: 640px;
+    }
+
+    .exercise-label {
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .objective {
+      font-size: 13px;
+      line-height: 1.7;
+      opacity: 0.6;
+      border-left: 2px solid #111;
+      padding-left: 14px;
+      text-align: left;
+    }
+
+    /* ─── Stage ─────────────────────────────────────────── */
+    .stage {
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      flex-direction: column;
+      gap: 56px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      opacity: 0.4;
+      margin-bottom: 16px;
+    }
+
+    /* ── Demo 1: Without timeline (problem illustration) ── */
+    .no-tl-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .track {
+      height: 50px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      position: relative;
+      display: flex;
+      align-items: center;
+      padding-left: 8px;
+    }
+
+    .track-label {
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #aaa;
+      width: 60px;
+      flex-shrink: 0;
+    }
+
+    .pill {
+      width: 40px;
+      height: 34px;
+      background: #111;
+      position: absolute;
+      left: 68px;
+    }
+
+    /* ── Demo 2: Timeline scene ──────────────────────────── */
+    .scene {
+      height: 240px;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Background bar that slides in */
+    .scene-bg {
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 100%; height: 0%;
+      background: #111;
+    }
+
+    /* Headline text */
+    .scene-headline {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #fff;
+      opacity: 0;
+      white-space: nowrap;
+    }
+
+    /* Small decorative line under headline */
+    .scene-line {
+      position: absolute;
+      top: calc(50% + 22px);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0px;
+      height: 2px;
+      background: #fff;
+    }
+
+    /* Dot that bounces in */
+    .scene-dot {
+      position: absolute;
+      bottom: -20px;
+      right: 40px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #fff;
+    }
+
+    /* ── Playback controls ───────────────────────────────── */
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    button {
+      font-family: 'Courier New', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: #111;
+      color: #fff;
+      border: none;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+
+    button:hover { opacity: 0.7; }
+    button.outline { background: #fff; color: #111; border: 1px solid #111; }
+    button.small { padding: 7px 12px; font-size: 9px; }
+
+    /* Progress bar */
+    .progress-wrap {
+      flex: 1;
+      height: 4px;
+      background: #e0e0e0;
+      position: relative;
+      min-width: 80px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: #111;
+      width: 0%;
+      transition: none;
+    }
+
+    .code-hint {
+      font-size: 10px;
+      background: #f5f5f5;
+      border-left: 2px solid #111;
+      padding: 8px 12px;
+      line-height: 1.9;
+      white-space: pre;
+    }
+
+    .callout {
+      background: #f5f5f5;
+      padding: 20px;
+      font-size: 12px;
+      line-height: 1.9;
+    }
+
+    .callout strong { display: block; margin-bottom: 4px; }
+
+    .challenge {
+      max-width: 640px;
+      width: 100%;
+      border-top: 1px solid #e0e0e0;
+      padding-top: 24px;
+    }
+
+    .challenge h2 {
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .challenge p { font-size: 13px; line-height: 1.8; opacity: 0.6; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <p class="exercise-label">Exercise 05 · GSAP Intermediate</p>
+    <h1>Timelines</h1>
+    <p class="objective">
+      <strong>Learning Objective:</strong> Understand why <code>gsap.timeline()</code>
+      is more powerful than individual tweens for multi-step animations.
+      Learn to chain tweens, control playback, and understand the position parameter.
+    </p>
+  </header>
+
+  <section class="stage">
+
+    <!-- Concept Callout -->
+    <div class="callout">
+      <strong>The problem with individual tweens:</strong>
+      When you use multiple <code>gsap.to()</code> calls with manual delays,
+      changing the timing of one animation requires recalculating every delay
+      that follows. A Timeline chains animations automatically — each one
+      starts after the previous finishes. It's also a single object you can
+      play, pause, reverse, or scrub.
+    </div>
+
+    <!-- ── Demo 1: Without Timeline ─────────────────────── -->
+    <div>
+      <p class="section-label">Part 1 — Without a Timeline (fragile)</p>
+
+      <div class="no-tl-row">
+        <div class="track">
+          <span class="track-label">Element A</span>
+          <div class="pill" id="nt-a"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">Element B</span>
+          <div class="pill" id="nt-b"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">Element C</span>
+          <div class="pill" id="nt-c"></div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-notl">Run (no timeline)</button>
+        <button class="outline" id="btn-notl-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">// ⚠ Fragile: if A's duration changes, B and C need manual updates
+gsap.to("#a", { x: 300, duration: 0.8 });
+gsap.to("#b", { x: 300, duration: 0.8, delay: 0.8 }); // hardcoded
+gsap.to("#c", { x: 300, duration: 0.8, delay: 1.6 }); // hardcoded</pre>
+    </div>
+
+    <!-- ── Demo 2: With Timeline ─────────────────────────── -->
+    <div>
+      <p class="section-label">Part 2 — With a Timeline (robust)</p>
+
+      <div class="no-tl-row">
+        <div class="track">
+          <span class="track-label">Element A</span>
+          <div class="pill" id="tl-a"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">Element B</span>
+          <div class="pill" id="tl-b"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">Element C</span>
+          <div class="pill" id="tl-c"></div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-play">Play</button>
+        <button id="btn-pause">Pause</button>
+        <button id="btn-reverse">Reverse</button>
+        <button class="outline" id="btn-tl-reset">Reset</button>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress"></div>
+        </div>
+      </div>
+
+      <pre class="code-hint">const tl = gsap.timeline();
+
+// Each .to() starts automatically after the previous ends
+tl.to("#a", { x: 300, duration: 0.8 })
+  .to("#b", { x: 300, duration: 0.8 }) // starts after A finishes
+  .to("#c", { x: 300, duration: 0.8 }) // starts after B finishes</pre>
+    </div>
+
+    <!-- ── Demo 3: Position Parameter ────────────────────── -->
+    <div>
+      <p class="section-label">Part 3 — The Position Parameter (overlap &amp; delay)</p>
+
+      <div class="no-tl-row">
+        <div class="track">
+          <span class="track-label">A (0s)</span>
+          <div class="pill" id="pos-a"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">B (-=0.4)</span>
+          <div class="pill" id="pos-b"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">C (+=0.3)</span>
+          <div class="pill" id="pos-c"></div>
+        </div>
+        <div class="track">
+          <span class="track-label">D (at 0.5)</span>
+          <div class="pill" id="pos-d"></div>
+        </div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-pos">Run Positions</button>
+        <button class="outline" id="btn-pos-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">const tl = gsap.timeline();
+
+tl.to("#a", { x: 300, duration: 0.8 })          // default: after previous
+  .to("#b", { x: 300, duration: 0.8 }, "-=0.4") // overlap: 0.4s early
+  .to("#c", { x: 300, duration: 0.8 }, "+=0.3") // gap: 0.3s after previous
+  .to("#d", { x: 300, duration: 0.8 }, 0.5)     // absolute: 0.5s from start</pre>
+    </div>
+
+    <!-- ── Demo 4: Complex Scene ──────────────────────────── -->
+    <div>
+      <p class="section-label">Part 4 — Scene Animation (practical timeline)</p>
+
+      <div class="scene" id="scene">
+        <div class="scene-bg" id="scene-bg"></div>
+        <div class="scene-headline" id="scene-headline">GSAP Timelines</div>
+        <div class="scene-line" id="scene-line"></div>
+        <div class="scene-dot" id="scene-dot"></div>
+      </div>
+
+      <div class="controls" style="margin-top:12px;">
+        <button id="btn-scene-play">Play Scene</button>
+        <button id="btn-scene-reverse">Reverse</button>
+        <button class="outline" id="btn-scene-reset">Reset</button>
+      </div>
+
+      <pre class="code-hint">// A real-world use case: intro animation for a UI panel
+const tl = gsap.timeline({ paused: true });
+
+tl.to(".bg",       { height: "100%", duration: 0.6, ease: "power2.inOut" })
+  .to(".headline", { opacity: 1, y: 0, duration: 0.5 }, "-=0.2")
+  .to(".line",     { width: 120, duration: 0.4 })
+  .to(".dot",      { y: -30, duration: 0.6, ease: "bounce.out" }, "-=0.2")</pre>
+    </div>
+
+  </section>
+
+  <!-- ─── Challenge ───────────────────────────────────── -->
+  <div class="challenge">
+    <h2>Challenge Extension</h2>
+    <p>
+      Build your own scene: create a timeline that animates a logo (box),
+      a title (text), and two nav items appearing in sequence. Use
+      <code>gsap.timeline({ defaults: { duration: 0.5, ease: "power2.out" } })</code>
+      to share default values across all tweens. Then wire up a
+      "replay" button that calls <code>tl.restart()</code>.
+    </p>
+  </div>
+
+  <!-- ─── JavaScript ───────────────────────────────────── -->
+  <script>
+    /*
+      ┌────────────────────────────────────────────────────────┐
+      │  TIMELINE KEY CONCEPTS                                 │
+      │                                                        │
+      │  gsap.timeline()         → creates a timeline          │
+      │  tl.to() / .from()       → add tweens (chainable)      │
+      │  tl.play() / .pause()    → playback control            │
+      │  tl.reverse()            → play backwards              │
+      │  tl.restart()            → jump to start, play again   │
+      │  tl.progress(0.5)        → jump to 50% position        │
+      │  tl.seek(1.5)            → jump to 1.5 second mark     │
+      │                                                        │
+      │  POSITION PARAMETER (3rd arg of .to()):                │
+      │  Default → after previous tween                        │
+      │  "<"     → same start as previous                      │
+      │  "-=0.3" → 0.3s before previous ends                  │
+      │  "+=0.3" → 0.3s after previous ends                   │
+      │  1.5     → absolute: 1.5s from timeline start          │
+      │  "label" → at a named label position                   │
+      └────────────────────────────────────────────────────────┘
+    */
+
+    const DIST = 'calc(100% - 40px - 68px)'; // travel distance in track
+
+    // ── Demo 1: No timeline ──────────────────────────────
+    document.getElementById('btn-notl').addEventListener('click', () => {
+      gsap.to('#nt-a', { x: DIST, duration: 0.8 });
+      gsap.to('#nt-b', { x: DIST, duration: 0.8, delay: 0.8 });
+      gsap.to('#nt-c', { x: DIST, duration: 0.8, delay: 1.6 });
+    });
+
+    document.getElementById('btn-notl-reset').addEventListener('click', () => {
+      gsap.set(['#nt-a', '#nt-b', '#nt-c'], { x: 0 });
+    });
+
+
+    // ── Demo 2: Timeline with playback controls ──────────
+    let mainTl;
+
+    function buildMainTimeline() {
+      mainTl = gsap.timeline({
+        paused: true,
+        onUpdate: () => {
+          // Update progress bar as timeline plays
+          document.getElementById('progress').style.width =
+            (mainTl.progress() * 100) + '%';
+        }
+      });
+
+      mainTl
+        .to('#tl-a', { x: DIST, duration: 0.8, ease: 'power2.out' })
+        .to('#tl-b', { x: DIST, duration: 0.8, ease: 'power2.out' })
+        .to('#tl-c', { x: DIST, duration: 0.8, ease: 'power2.out' });
+    }
+
+    buildMainTimeline();
+
+    document.getElementById('btn-play').addEventListener('click', () => mainTl.play());
+    document.getElementById('btn-pause').addEventListener('click', () => mainTl.pause());
+    document.getElementById('btn-reverse').addEventListener('click', () => mainTl.reverse());
+
+    document.getElementById('btn-tl-reset').addEventListener('click', () => {
+      mainTl.kill();
+      gsap.set(['#tl-a', '#tl-b', '#tl-c'], { x: 0 });
+      document.getElementById('progress').style.width = '0%';
+      buildMainTimeline();
+    });
+
+
+    // ── Demo 3: Position parameter ───────────────────────
+    document.getElementById('btn-pos').addEventListener('click', () => {
+      const tl = gsap.timeline();
+
+      tl.to('#pos-a', { x: DIST, duration: 0.8, ease: 'power2.out' })
+        .to('#pos-b', { x: DIST, duration: 0.8, ease: 'power2.out' }, '-=0.4') // overlap
+        .to('#pos-c', { x: DIST, duration: 0.8, ease: 'power2.out' }, '+=0.3') // gap
+        .to('#pos-d', { x: DIST, duration: 0.8, ease: 'power2.out' }, 0.5);    // absolute
+    });
+
+    document.getElementById('btn-pos-reset').addEventListener('click', () => {
+      gsap.set(['#pos-a', '#pos-b', '#pos-c', '#pos-d'], { x: 0 });
+    });
+
+
+    // ── Demo 4: Scene timeline ───────────────────────────
+    const sceneTl = gsap.timeline({ paused: true });
+
+    sceneTl
+      .to('#scene-bg',       { height: '100%', duration: 0.6, ease: 'power2.inOut' })
+      .to('#scene-headline', { opacity: 1, y: 0,   duration: 0.5, ease: 'power2.out' }, '-=0.2')
+      .to('#scene-line',     { width: 120, duration: 0.4, ease: 'power2.out' })
+      .to('#scene-dot',      { y: -36, duration: 0.6, ease: 'bounce.out' }, '-=0.2');
+
+    document.getElementById('btn-scene-play').addEventListener('click', () => sceneTl.play());
+    document.getElementById('btn-scene-reverse').addEventListener('click', () => sceneTl.reverse());
+    document.getElementById('btn-scene-reset').addEventListener('click', () => {
+      sceneTl.progress(0).pause();
+    });
+  </script>
+
+</body>
+</html>
