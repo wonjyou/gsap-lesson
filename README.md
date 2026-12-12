@@ -1,11 +1,17 @@
 # GSAP Motion Design Exercise Series
-### UXDG 320 — Interaction Design · SCAD
+### Interaction Design
+
+**Live site: [wonjyou.github.io/gsap-lesson](https://wonjyou.github.io/gsap-lesson/)**
+
+[![The exercise series index page, listing the foundation exercises](docs/screenshot.png)](https://wonjyou.github.io/gsap-lesson/)
 
 A self-contained curriculum of 10 progressive exercises teaching GSAP.js for web motion design. Each file is a standalone HTML document — no build tools, no dependencies, no setup required.
 
 ---
 
 ## How to Use
+
+Browse the exercises online at https://wonjyou.github.io/gsap-lesson/ (GitHub Pages, served from `main`), or run them locally:
 
 1. Download or clone this folder
 2. Open `index.html` in a browser for the course navigation page
